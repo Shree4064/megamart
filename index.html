@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>MegaMart - Shop Everything</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+body { background: #eaeded; color: #0f1111; }
+.topbar { background: #131921; color: white; display: flex; align-items: center; gap: 15px; padding: 10px 20px; flex-wrap: wrap; }
+.logo { font-size: 26px; font-weight: bold; color: #ff9900; }
+.search { flex: 1; display: flex; min-width: 200px; }
+.search input { flex: 1; padding: 11px; border: none; border-radius: 6px 0 0 6px; font-size: 16px; }
+.search button { background: #febd69; border: none; padding: 0 20px; border-radius: 0 6px 6px 0; cursor: pointer; font-size: 18px; }
+.nav-btn { background: none; color: white; border: 1px solid transparent; padding: 8px 12px; cursor: pointer; font-size: 15px; border-radius: 4px; }
+.nav-btn:hover { border-color: white; }
+.nav-btn b { display: block; font-size: 16px; }
+.subbar { background: #232f3e; color: white; padding: 10px 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+.cat { background: none; border: none; color: white; padding: 6px 12px; cursor: pointer; font-size: 15px; border-radius: 4px; }
+.cat:hover, .cat.active { background: #37475a; }
+.banner { background: linear-gradient(90deg, #232f3e, #37475a); color: white; padding: 35px 30px; }
+.banner h1 { font-size: 32px; }
+.banner p { margin-top: 8px; font-size: 17px; color: #ddd; }
+.guide { background: #fff8e1; border: 2px dashed #ff9900; margin: 20px; padding: 18px; border-radius: 10px; }
+.guide h2 { margin-bottom: 10px; }
+.steps { display: flex; gap: 15px; flex-wrap: wrap; }
+.step { flex: 1; min-width: 180px; background: white; padding: 12px; border-radius: 8px; }
+.step span { display: inline-block; background: #ff9900; color: white; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; margin-bottom: 6px; font-weight: bold; }
+.close-guide { float: right; background: #ddd; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+.section-title { margin: 15px 20px 0; font-size: 22px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; padding: 20px; }
+.card { background: white; padding: 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); display: flex; flex-direction: column; }
+.card img { width: 100%; border-radius: 6px; }
+.card h3 { margin: 10px 0 4px; font-size: 17px; }
+.stars { color: #ffa41c; font-size: 16px; }
+.price { color: #b12704; font-size: 22px; font-weight: bold; margin: 4px 0; }
+.stock { font-size: 13px; color: #067d62; margin-bottom: 8px; }
+.btn-row { display: flex; gap: 8px; margin-top: auto; }
+.btn { flex: 1; border: none; padding: 9px; border-radius: 20px; cursor: pointer; font-size: 14px; }
+.cart-btn { background: #ffd814; }
+.buy-btn { background: #ffa41c; }
+.rev-btn { background: #fff; border: 1px solid #888; margin-top: 8px; width: 100%; }
+.reviews { background: #f7f7f7; border-radius: 6px; padding: 8px; margin-top: 8px; font-size: 13px; display: none; }
+.reviews.open { display: block; }
+.reviews p { margin: 5px 0; padding-bottom: 5px; border-bottom: 1px solid #ddd; }
+.panel { position: fixed; top: 0; right: -420px; width: 400px; max-width: 95%; height: 100%; background: white; box-shadow: -3px 0 10px rgba(0,0,0,0.3); padding: 20px; transition: right 0.3s; overflow-y: auto; z-index: 10; }
+.panel.open { right: 0; }
+.panel h2 { margin-bottom: 12px; }
+.panel .close { float: right; border: none; background: #ddd; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+.total { font-size: 20px; font-weight: bold; margin: 15px 0; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #131921; color: white; padding: 12px 22px; border-radius: 25px; display: none; z-index: 20; }
+footer { background: #232f3e; color: #ddd; text-align: center; padding: 25px; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">MegaMart</div>
+  <div class="search">
+    <input id="searchBox" placeholder="Search for products..." oninput="render()">
+    <button onclick="render()">&#128269;</button>
+  </div>
+  <button class="nav-btn" onclick="togglePanel('ordersPanel')">Returns<b>My Orders</b></button>
+  <button class="nav-btn" onclick="showGuide()">New here?<b>How to Order</b></button>
+  <button class="nav-btn" onclick="togglePanel('cartPanel')">&#128722; <b>Cart (<span id="cartCount">0</span>)</b></button>
+</div>
+
+<div class="subbar" id="cats"></div>
+
+<div class="banner">
+  <h1>Big Savings on Everything</h1>
+  <p>Free delivery on orders above ₹499. Easy returns. Secure payments.</p>
+</div>
+
+<div class="guide" id="guide">
+  <button class="close-guide" onclick="hideGuide()">Got it, close</button>
+  <h2>First time here? Order in 4 easy steps</h2>
+  <div class="steps">
+    <div class="step"><span>1</span><br>Find a product using the search bar or the categories above.</div>
+    <div class="step"><span>2</span><br>Tap <b>Read Reviews</b> under the product to see what others say.</div>
+    <div class="step"><span>3</span><br>Tap <b>Add to Cart</b>, then open <b>Cart</b> at the top right.</div>
+    <div class="step"><span>4</span><br>Tap <b>Place Order</b>. See it any time in <b>My Orders</b>.</div>
+  </div>
+</div>
+
+<h2 class="section-title" id="sectionTitle">All Products</h2>
+<div class="grid" id="products"></div>
+
+<div class="panel" id="cartPanel">
+  <button class="close" onclick="togglePanel('cartPanel')">Close</button>
+  <h2>Your Cart</h2>
+  <div id="cartItems"></div>
+  <div class="total">Total: ₹<span id="cartTotal">0</span></div>
+  <button class="btn buy-btn" style="width:100%" onclick="placeOrder()">Place Order</button>
+</div>
+
+<div class="panel" id="ordersPanel">
+  <button class="close" onclick="togglePanel('ordersPanel')">Close</button>
+  <h2>My Orders</h2>
+  <div id="orderList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>MegaMart - Your one stop shop. Built with Node.js and MySQL.</footer>
+
+<script>
+const API = 'http://localhost:5000/api/products';
+let products = [];
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+let activeCat = 'All';
+
+const sampleReviews = [
+  ['Priya', 5, 'Excellent quality, worth the price.'],
+  ['Arun', 4, 'Good product, delivery was quick.'],
+  ['Meena', 4, 'Nice, as shown in the picture.']
+];
+
+function categoryOf(name) {
+  const n = name.toLowerCase();
+  if (n.includes('headphone') || n.includes('watch')) return 'Electronics';
+  if (n.includes('backpack') || n.includes('bottle')) return 'Travel';
+  if (n.includes('lamp')) return 'Home';
+   if (n.includes('laptop')) return 'Laptops';
+if (n.includes('mixer') || n.includes('microwave') || n.includes('kettle')) return 'Home Appliances';
+  return 'Other';
+}
+
+function stars(n) {
+  return '\u2605'.repeat(n) + '\u2606'.repeat(5 - n);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2000);
+}
+
+function hideGuide() {
+  document.getElementById('guide').style.display = 'none';
+  localStorage.setItem('guideSeen', 'yes');
+}
+
+function showGuide() {
+  document.getElementById('guide').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function togglePanel(id) {
+  document.getElementById(id).classList.toggle('open');
+  if (id === 'ordersPanel') renderOrders();
+  if (id === 'cartPanel') renderCart();
+}
+
+function buildCats() {
+  const cats = ['All', ...new Set(products.map(p => categoryOf(p.name)))];
+  document.getElementById('cats').innerHTML = cats.map(c =>
+    `<button class="cat ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setCat(c) {
+  activeCat = c;
+  buildCats();
+  render();
+}
+
+function toggleReviews(id) {
+  document.getElementById('rev' + id).classList.toggle('open');
+}
+
+function render() {
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  const list = products.filter(p =>
+    p.name.toLowerCase().includes(q) &&
+    (activeCat === 'All' || categoryOf(p.name) === activeCat)
+  );
+  document.getElementById('sectionTitle').innerText =
+    activeCat === 'All' ? 'All Products' : activeCat;
+  const box = document.getElementById('products');
+  if (list.length === 0) {
+    box.innerHTML = '<p style="padding:20px">No products found.</p>';
+    return;
+  }
+  box.innerHTML = list.map(p => `
+    <div class="card">
+      <img src="${p.image_url.replace('placehold.co/300x200', 'placehold.co/300x200.png')}" alt="${p.name}" onerror="this.src='https://placehold.co/300x200.png?text=No+Image'">
+      <h3>${p.name}</h3>
+      <div class="stars">${stars(4)} <small>(${sampleReviews.length} reviews)</small></div>
+      <div class="price">\u20b9${p.price}</div>
+      <div class="stock">${p.stock > 0 ? 'In stock: ' + p.stock : 'Out of stock'}</div>
+      <div class="btn-row">
+        <button class="btn cart-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+        <button class="btn buy-btn" onclick="buyNow(${p.id})">Buy Now</button>
+      </div>
+      <button class="btn rev-btn" onclick="toggleReviews(${p.id})">Read Reviews</button>
+      <div class="reviews" id="rev${p.id}">
+        ${sampleReviews.map(r => `<p><b>${r[0]}</b> <span class="stars">${stars(r[1])}</span><br>${r[2]}</p>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function saveCart() {
+  localStorage.setItem('cart', JSON.stringify(cart));
+  document.getElementById('cartCount').innerText = cart.reduce((s, i) => s + i.qty, 0);
+}
+
+function addToCart(id) {
+  const p = products.find(x => x.id === id);
+  const item = cart.find(x => x.id === id);
+  if (item) item.qty++;
+  else cart.push({ id: p.id, name: p.name, price: Number(p.price), qty: 1 });
+  saveCart();
+  toast(p.name + ' added to cart');
+}
+
+function buyNow(id) {
+  addToCart(id);
+  togglePanel('cartPanel');
+}
+
+function changeQty(id, d) {
+  const item = cart.find(x => x.id === id);
+  item.qty += d;
+  if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  const box = document.getElementById('cartItems');
+  if (cart.length === 0) {
+    box.innerHTML = '<p>Your cart is empty. Add something you like.</p>';
+    document.getElementById('cartTotal').innerText = '0';
+    return;
+  }
+  box.innerHTML = cart.map(i => `
+    <div class="line">
+      <span>${i.name}<br><small>\u20b9${i.price} each</small></span>
+      <span>
+        <button onclick="changeQty(${i.id}, -1)">-</button>
+        ${i.qty}
+        <button onclick="changeQty(${i.id}, 1)">+</button>
+      </span>
+    </div>`).join('');
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('cartTotal').innerText = total.toFixed(2);
+}
+
+function placeOrder() {
+  if (cart.length === 0) { toast('Your cart is empty'); return; }
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  fetch('http://localhost:5000/api/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items: cart, total: total.toFixed(2) })
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { toast(data.error); return; }
+      orders.unshift({
+        no: data.orderNo,
+        date: new Date().toLocaleString(),
+        items: cart.map(i => i.name + ' x' + i.qty).join(', '),
+        total: total.toFixed(2)
+      });
+      localStorage.setItem('orders', JSON.stringify(orders));
+      cart = [];
+      saveCart();
+      renderCart();
+      togglePanel('cartPanel');
+      toast('Order placed successfully!');
+    })
+    .catch(() => toast('Server error. Is node server.js running?'));
+}
+
+function renderOrders() {
+  const box = document.getElementById('orderList');
+  if (orders.length === 0) {
+    box.innerHTML = '<p>No orders yet. Your orders will show here.</p>';
+    return;
+  }
+  box.innerHTML = orders.map(o => `
+    <div class="line" style="display:block">
+      <b>${o.no}</b> <small>${o.date}</small><br>
+      ${o.items}<br>
+      <b>Total: \u20b9${o.total}</b>
+    </div>`).join('');
+}
+
+fetch(API)
+  .then(r => r.json())
+  .then(data => {
+    const seen = new Set();
+    products = data.filter(p => {
+      if (seen.has(p.name)) return false;
+      seen.add(p.name);
+      return true;
+    });
+    buildCats();
+    render();
+  })
+  .catch(() => {
+    document.getElementById('products').innerHTML =
+      '<p style="padding:20px">Could not load products. Please start the server with: node server.js</p>';
+  });
+
+if (localStorage.getItem('guideSeen') === 'yes') {
+  document.getElementById('guide').style.display = 'none';
+}
+saveCart();
+</script>
+
+<script src="navbar.js">
+</script>
+</body>
+</html>
